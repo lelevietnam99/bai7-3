@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Lần 7 - Phần III (Giải Thích Lục Thư)</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --primary-color: #2c3e50;
+            --red-group: #e74c3c;
+            --green-group: #27ae60;
+            --card-bg: #fff;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: var(--primary-color); font-size: 1.6rem; }
+        .instruction { font-size: 1.1rem; font-weight: bold; font-family: Arial, sans-serif; }
+        
+        .section-title {
+            padding-bottom: 5px;
+            border-bottom: 2px solid #ccc;
+            margin-top: 30px;
+            font-family: Arial, sans-serif;
+        }
+        .title-red { color: var(--red-group); border-color: var(--red-group); }
+        .title-green { color: var(--green-group); border-color: var(--green-group); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .flashcard {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .flashcard:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #fdfdfd;
+            border-bottom: 1px solid #eee;
+        }
+        .char {
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: 'SimSun', 'Kaiti', serif;
+            margin-right: 15px;
+        }
+        .char.red { color: var(--red-group); }
+        .char.green { color: var(--green-group); }
+        
+        .info { flex-grow: 1; }
+        .pinyin { font-size: 1.2rem; font-weight: bold; font-family: Arial, sans-serif; color: #2980b9; }
+        .type { font-size: 0.9rem; color: #7f8c8d; font-family: Arial, sans-serif; }
+
+        .card-body {
+            padding: 15px;
+            display: none;
+            background-color: #fffde7;
+            font-size: 1.1rem;
+            border-left: 4px solid #f1c40f;
+            animation: fadeIn 0.3s ease;
+        }
+        .flashcard.active .card-body { display: block; }
+        
+        .mnemonic-label { font-weight: bold; color: #d35400; font-family: Arial, sans-serif; font-size: 0.95rem; display: block; margin-bottom: 5px;}
+        .poem { font-style: italic; color: #16a085; white-space: pre-line; margin-top: 5px; display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BÀI KIỂM TRA LẦN 7 - HÁN CỔ (PHẦN III)</h1>
+        <p class="instruction">Click vào từng thẻ chữ để xem chi tiết cách giải thích.</p>
+    </header>
+
+    <h2 class="section-title title-red">Nhóm chữ phân tích theo Hội ý / Chỉ sự</h2>
+    <div class="grid" id="redGroup"></div>
+
+    <h2 class="section-title title-green">Nhóm chữ dùng Thơ ca để giải thích</h2>
+    <div class="grid" id="greenGroup"></div>
+
+    <script>
+        // Dữ liệu nhóm chữ Đỏ
+        const redData = [
+            { c: "安", p: "An", t: "Hội ý", m: "Gồm nữ 女 đàn bà ở dưới miên 宀 mái nhà. Trong nhà có người phụ nữ chăm lo thì yên ổn." },
+            { c: "好", p: "Hảo", t: "Hội ý", m: "Bên trái là bộ nữ 女 (người mẹ), bên phải là chữ tử 子 (đứa con). Mẹ đứng gần con là điều tuyệt vời và tốt đẹp nhất." },
+            { c: "採", p: "Thái", t: "Hội ý", m: "Tay 扌 bứt trái cây (mộc 木 + trảo 爫). Thêm bộ thủ nhấn mạnh hành động hái." },
+            { c: "明", p: "Minh", t: "Hội ý", m: "Gồm nhật 日 (mặt trời) và nguyệt 月 (mặt trăng) đứng cạnh nhau nên có nghĩa là sáng." },
+            { c: "众", p: "Chúng", t: "Hội ý", m: "Nhiều người, đông người, được tạo thành bằng cách ghép 3 chữ nhân 人." },
+            { c: "林", p: "Lâm", t: "Hội ý", m: "Rừng nơi có nhiều cây, có hai chữ Mộc 木 xếp hàng đứng cạnh nhau." },
+            { c: "森", p: "Sâm", t: "Hội ý", m: "Rừng rậm nơi có rất nhiều cây, được tạo thành bằng cách ghép ba chữ Mộc 木." },
+            { c: "本", p: "Bản", t: "Chỉ sự", m: "Người ta dùng chữ Mộc 木 và thêm gạch ngang ở dưới biểu thị phần gốc của cây." },
+            { c: "末", p: "Mạt", t: "Chỉ sự", m: "Dùng chữ Mộc 木 và thêm nét gạch ngang ở trên để biểu thị phần ngọn của cây." },
+            { c: "休", p: "Hưu", t: "Hội ý", m: "Ghép từ bộ nhân đứng 亻 và chữ Mộc 木, nghĩa là 'người dựa vào gốc cây', biểu thị người đang nghỉ ngơi." },
+            { c: "信", p: "Tín", t: "Hội ý", m: "Gồm chữ nhân 亻 (người) + ngôn 言 (lời nói). Con người đã nói ra lời thì phải giữ, tạo uy tín." },
+            { c: "囚", p: "Tù", t: "Hội ý", m: "Người 人 bị nhốt lại ở trong khung vi 囗 bao quanh, có nghĩa là bị tù." },
+            { c: "開", p: "Khai", t: "Hội ý", m: "Hai tay 廾 tháo then cửa (môn 門) để mở ra." },
+            { c: "閒", p: "Nhàn", t: "Hội ý", m: "Nguyệt lai môn hạ nhàn (Ánh trăng lọt qua khe cửa)." },
+            { c: "天", p: "Thiên", t: "Hội ý", m: "Nhất đại vi thiên (Ghép chữ Nhất 一 trên chữ Đại 大)." },
+            { c: "王", p: "Vương", t: "Hội ý", m: "Trời - Đất - Người (3 nét hoành) kết hợp lại bằng nét sổ 丨, ý nói ông vua làm chủ khắp 3 cõi." },
+            { c: "問", p: "Vấn", t: "Hội ý", m: "Gồm chữ môn 門 (cửa) và chữ khẩu 口 (miệng). Muốn hỏi thì phải đến cửa nhà người ta mà hỏi." },
+            { c: "男", p: "Nam", t: "Hội ý", m: "Gồm chữ điền 田 (ruộng) và chữ lực 力 (sức mạnh). Người đàn ông phải bỏ sức ra cày ruộng." },
+            { c: "仙", p: "Tiên", t: "Hội ý", m: "Muốn đắc đạo thành tiên thì con người 亻 phải lên núi 山 tu luyện." },
+            { c: "吉", p: "Cát", t: "Hội ý", m: "Kẻ sĩ 士 khi nói 口 là phải nói ra những điều hay lẽ đẹp mang lại sự tốt lành." },
+            { c: "看", p: "Khán", t: "Hội ý", m: "Trên là bộ thủ 手 (tay), dưới là bộ mục 目 (mắt), lấy tay che mắt để nhìn." },
+            { c: "灭", p: "Diệt", t: "Hội ý", m: "Lửa 火 lấy gì đó (nhất 一) đậy lên thì sẽ bị tắt." },
+            { c: "尖", p: "Tiêm", t: "Hội ý", m: "Cái gì phần trên nhỏ 小 mà phần dưới lớn 大 dần thì sẽ tạo thành hình nhọn." },
+            { c: "尘", p: "Trần", t: "Hội ý", m: "Thổ 土 đất mà tiểu 小 nhỏ: đất vụn nhỏ bay lên là bụi bặm." },
+            { c: "古", p: "Cổ", t: "Hội ý", m: "Gồm chữ thập 十 và chữ khẩu 口. Lời nói truyền qua mười đời (hoặc mười miệng) thì thành chuyện xưa cổ." }
+        ];
+
+        // Dữ liệu nhóm chữ Xanh (Thơ ca)
+        const greenData = [
+            { c: "德", p: "Đức", t: "Hội ý", m: "<span class='poem'>Chim trích (彳) mà đậu cành tre\nThập trên (十) tứ dưới (罒) nhất (一) đè chữ tâm (心)</span>" },
+            { c: "孝", p: "Hiếu", t: "Hội ý", m: "<span class='poem'>Đất này là đất bùn ao (土)\nAi cắm cây sào sao lại chẳng ngay (丿)\nCon ai mà đứng ở đây (子)\nĐứng thì chẳng đứng, vịn ngay vào sào.</span>(Phận làm con cháu phải biết hiếu thảo với người già 老 lớn tuổi)." },
+            { c: "章", p: "Chương", t: "Hội ý", m: "<span class='poem'>Chữ lập (立) đập chữ viết (曰)\nChữ viết (曰) đập chữ thập (十).</span>" },
+            { c: "時", p: "Thời", t: "Hội ý", m: "<span class='poem'>Mặt trời (日) đã xế về chùa (寺).</span>" },
+            { c: "思", p: "Tư", t: "Hội ý", m: "<span class='poem'>Ruộng (田) kia ai cất lên cao\nNửa vầng trăng khuyết, ba sao giữa trời (心).</span>" },
+            { c: "想", p: "Tưởng", t: "Hội ý", m: "<span class='poem'>Tựa cây (木) mỏi mắt (目) chờ mong\nNgười nơi xa ấy trong lòng (心) có hay?</span>" }
+        ];
+
+        function createCard(data, colorClass) {
+            return `
+                <div class="flashcard" onclick="this.classList.toggle('active')">
+                    <div class="card-header">
+                        <div class="char ${colorClass}">${data.c}</div>
+                        <div class="info">
+                            <div class="pinyin">${data.p}</div>
+                            <div class="type">Loại: ${data.t}</div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="mnemonic-label">Mẹo ghi nhớ (Mnemonics):</span>
+                        ${data.m}
+                    </div>
+                </div>
+            `;
+        }
+
+        const redContainer = document.getElementById('redGroup');
+        redData.forEach(item => { redContainer.innerHTML += createCard(item, 'red'); });
+
+        const greenContainer = document.getElementById('greenGroup');
+        greenData.forEach(item => { greenContainer.innerHTML += createCard(item, 'green'); });
+    </script>
+</body>
+</html>
